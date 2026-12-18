@@ -1,0 +1,82 @@
+name: global-student-finder
+
+x-backend: &backend
+  build: ./backend
+  env_file: .env
+  environment: &backend-env
+    ENVIRONMENT: production
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-leads}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-leads}
+    REDIS_URL: redis://redis:6379
+    SCHEDULER_MODE: arq
+    BACKUP_DIR: /backups
+  volumes: ["backups:/backups:ro"]      # the api and worker only read backup status
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-leads}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-leads}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-leads}"], interval: 5s, timeout: 3s, retries: 10 }
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 10 }
+    restart: unless-stopped
+
+  migrate:                                   # one-shot: applies Alembic migrations before anything else starts
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    depends_on: { db: { condition: service_healthy } }
+
+  api:
+    <<: *backend
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  worker:                                    # scheduled discovery, retention sweep
+    <<: *backend
+    command: ["arq", "app.worker.WorkerSettings"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  backup:                                    # daily pg_dump, verified, plus a weekly restore test (see docs/operations.md)
+    build: ./deploy/backup
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER:-leads}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      PGDATABASE: ${POSTGRES_DB:-leads}
+      BACKUP_HOUR: ${BACKUP_HOUR:-2}
+      RESTORE_TEST_DAY: ${RESTORE_TEST_DAY:-0}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+      BACKUP_UPLOAD_COMMAND: ${BACKUP_UPLOAD_COMMAND:-}
+    volumes: ["backups:/backups"]
+    depends_on: { db: { condition: service_healthy } }
+    restart: unless-stopped
+
+  web:                                       # nginx: static frontend + /api proxy
+    build: ./frontend
+    ports: ["${HTTP_PORT:-8080}:80"]
+    depends_on: { api: { condition: service_healthy } }
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  backups:

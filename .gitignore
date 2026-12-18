@@ -1,0 +1,10 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+*.db
+.env
+.pytest_cache/
+frontend/test-results/
+frontend/playwright-report/
+e2e/.mail/

@@ -1,0 +1,13 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+:root { --ink: #12263A; --paper: #EEF1EC; --surface: #FFFFFF; --line: #CFD7D0; --mute: #5B6B72; --accent: #A85F00; --focus: #0B5CAD; color-scheme: light; }
+.dark { --ink: #E8EEF2; --paper: #0F1A22; --surface: #16242E; --line: #2A3B46; --mute: #98A8B1; --accent: #E39B12; --focus: #F2C14E; color-scheme: dark; }
+body { @apply bg-paper text-ink font-sans; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+input[type="checkbox"], input[type="radio"] { width: 1.15rem; height: 1.15rem; }
+.skip-link { position: absolute; left: -9999px; top: 0.5rem; }
+.skip-link:focus { left: 0.5rem; z-index: 60; background: var(--ink); color: var(--paper); padding: 0.5rem 0.75rem; border-radius: 0.25rem; }
+input, select, textarea { @apply bg-surface border border-line rounded px-2 py-1.5 text-sm; }
+input, select, textarea { max-width: 100%; min-width: 0; }   /* a long option or placeholder must never make the page wider than the screen */
+
+/* Visually-hidden text is absolutely positioned. Inside a scrolling table it must be clipped by the table, or it stretches the whole page sideways. */
+.overflow-x-auto { position: relative; }

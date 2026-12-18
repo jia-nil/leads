@@ -1,0 +1,67 @@
+{
+ "degrees": [
+  "MSIT",
+  "MS in Information Technology",
+  "MIS",
+  "MISM",
+  "Master of Information Systems",
+  "MS in Data Science",
+  "MS in Data Analytics",
+  "MSBA",
+  "MS in Business Analytics",
+  "MS in Software Engineering",
+  "MS in Cybersecurity",
+  "MS in Information Security",
+  "MS in Cloud Computing",
+  "MS in Artificial Intelligence",
+  "MS in Machine Learning",
+  "MEM",
+  "MS in Engineering Management",
+  "MS in Computer Engineering",
+  "MS in Health Informatics",
+  "MS",
+  "MSc",
+  "MBA",
+  "BTech",
+  "Bachelor's",
+  "PhD"
+ ],
+ "fields": [
+  "Computer Science",
+  "Data Science",
+  "Electrical Engineering",
+  "Mechanical Engineering",
+  "Business Analytics",
+  "Artificial Intelligence",
+  "Finance",
+  "Biotechnology",
+  "Economics",
+  "Civil Engineering",
+  "Cybersecurity"
+ ],
+ "years": [
+  2025,
+  2026,
+  2027,
+  2028
+ ],
+ "student_keywords": [
+  "student",
+  "pursuing",
+  "candidate"
+ ],
+ "indian_institutions": [
+  "IIT",
+  "NIT",
+  "IIIT",
+  "BITS Pilani",
+  "VIT",
+  "SRM",
+  "Anna University",
+  "University of Mumbai",
+  "Delhi University",
+  "Manipal",
+  "Amity",
+  "Savitribai Phule Pune University"
+ ]
+}
